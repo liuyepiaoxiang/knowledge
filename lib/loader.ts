@@ -1,4 +1,4 @@
-import type { ExtData, GraphCore, Meta } from "./types";
+import type { ExtData, GraphCore, GrowthData, Meta } from "./types";
 
 async function fetchJson<T>(url: string): Promise<T> {
   const r = await fetch(url);
@@ -16,4 +16,8 @@ export function loadExt(): Promise<ExtData> {
 
 export function loadMeta(): Promise<Meta> {
   return fetchJson<Meta>("/data/meta.json");
+}
+
+export function loadGrowth(): Promise<GrowthData> {
+  return fetchJson<GrowthData>("/data/growth.json");
 }

@@ -89,3 +89,10 @@ export function toEdge(e: EdgeTuple): GraphEdge {
     ctx: e.length > 5 ? String(e[5]) : null,
   };
 }
+
+/** OpenAlex 真实生长曲线 (growth.json) */
+export interface GrowthData {
+  source: string;
+  retrieved: string;
+  domains: Record<string, Record<string, [number, number][]>>; // domId -> concept -> [year, works][]
+}

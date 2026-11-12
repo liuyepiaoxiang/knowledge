@@ -113,6 +113,21 @@ def main():
         f.write("/* 由 export.py 生成 */\nwindow.API_MANIFEST = ")
         f.write(json.dumps(manifest, ensure_ascii=False, indent=1) + ";")
 
+    # ---- OpenAlex 真实生长曲线 (growth_data 表, 若有) ----
+    try:
+        gcur = con.execute(
+            "SELECT domain, concept, year, works FROM growth_data ORDER BY domain, concept, year").fetchall()
+        growth = {}
+        for dom, concept, year, works in gcur:
+            growth.setdefault(dom, {}).setdefault(concept, []).append([year, works])
+        # 域级聚合 = 各概念取最大者近似(避免跨概念重复计数), 前端展示用
+        wjson(OUT / "growth.json", {
+            "source": "OpenAlex (CC0)", "retrieved": meta["generated"],
+            "domains": growth})
+        print(f"  growth.json {len(growth)} 域真实生长曲线")
+    except sqlite3.OperationalError:
+        print("  [跳过] growth_data 表不存在 (先运行 scripts/openalex_growth.py)")
+
     by_type = defaultdict(int)
     for n in nodes: by_type[n["t"]] += 1
     print(f"✓ 导出完成: 版次 {EDITION} · {len(nodes)} 节点 / {len(edges)} 边 / {len(domains)} 域")

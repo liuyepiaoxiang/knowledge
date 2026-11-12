@@ -9,11 +9,12 @@
  *    filter 加类型谓词(born 收窄为 number, 与 TimelineView 同法)——语义与源码一致。
  */
 import { DOMAINS_, E, NODES_, S, byId } from "../lib/state";
-import type { GraphNode } from "../lib/types";
+import type { GraphNode, GrowthData } from "../lib/types";
 import { TYPES } from "../lib/theme";
 import { switchView, viewBuilders } from "../lib/router";
 import { flyTo } from "../lib/render";
 import { select } from "./ConceptPanel";
+import { loadGrowth } from "../lib/loader";
 
 /* ---------- 前沿视图 ---------- */
 /* 源码 js/app.js:1363 的全局 Set(唯一一处定义, jaccardPairs 与 buildMetrics 共用)——
@@ -73,6 +74,71 @@ function growthRank() {
     return { zh: d.zh, recent, total: all.length };
   }).filter(x => x.recent > 0).sort((a, b) => b.recent - a.recent);
 }
+
+/* ---------- OpenAlex 真实生长 (v0.10) ---------- */
+let growthCache: GrowthData | null = null;
+const COMPLETE_YEAR = 2024;   // 2025/2026 尚不完整, 曲线与增速只算到 2024
+
+/** 域内取 works 最大的概念为代表序列(近似, 避免跨概念重复计数) */
+function domainSeries(g: GrowthData, domId: string): [number, number][] {
+  const dom = g.domains[domId];
+  if (!dom) return [];
+  let best: [number, number][] = [];
+  for (const series of Object.values(dom)) {
+    const filtered = series.filter(([y]) => y <= COMPLETE_YEAR);
+    const last = filtered[filtered.length - 1]?.[1] || 0;
+    if (last > (best[best.length - 1]?.[1] || 0)) best = filtered;
+  }
+  return best;
+}
+function growthRate(series: [number, number][]): number | null {
+  const y2019 = series.find(([y]) => y === 2019)?.[1];
+  const y2024 = series.find(([y]) => y === COMPLETE_YEAR)?.[1];
+  if (!y2019 || !y2024) return null;
+  return y2024 / y2019 - 1;
+}
+function sparkline(series: [number, number][], w = 150, h = 28): string {
+  if (series.length < 4) return "";
+  const ys = series.filter(([y]) => y >= 1920);
+  const max = Math.max(...ys.map(p => p[1]));
+  const min = 0;
+  const pts = ys.map(([year, v], i) => {
+    const x = (i / (ys.length - 1)) * w;
+    const y = h - 2 - (Math.log10(Math.max(v, 1)) / Math.log10(max || 1)) * (h - 6);
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;margin-top:5px">
+    <polyline points="${pts}" fill="none" stroke="#d9b36c" stroke-width="1.3" opacity="0.9"/>
+    <polyline points="0,${h - 2} ${pts.split(' ').map(p => p.split(',')[0] + ',' + (h - 2)).join(' ')} ${w},${h - 2}"
+      fill="rgba(217,179,108,0.08)" stroke="none"/></svg>`;
+}
+async function renderRealGrowth() {
+  const grBox = document.getElementById("frGrowth");
+  if (!grBox) return;
+  try { growthCache = growthCache || await loadGrowth(); } catch { return; }
+  const g = growthCache;
+  const rows: { zh: string; rate: number | null; series: [number, number][]; nodes2019?: number }[] = [];
+  for (const d of DOMAINS_) {
+    const series = domainSeries(g, d.id);
+    const rate = growthRate(series);
+    if (rate === null) {
+      const fallback = growthRank().find(x => x.zh === d.zh);
+      if (fallback && fallback.recent > 0) rows.push({ zh: d.zh, rate: null, series, nodes2019: fallback.recent });
+      continue;
+    }
+    rows.push({ zh: d.zh, rate, series });
+  }
+  rows.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
+  grBox.innerHTML = rows.map(r => {
+    const pct = r.rate !== null ? Math.round(r.rate * 100) : null;
+    const sub = r.rate !== null
+      ? `2019→2024 论文量 <b style="color:${pct! >= 30 ? "#5fd68a" : pct! >= 0 ? "#d9b36c" : "#e2606b"}">${pct! >= 0 ? "+" : ""}${pct}%</b> · ${r.series[r.series.length - 1]?.[1].toLocaleString()} 篇/年`
+      : `2005 年以来新增 ${r.nodes2019} 节点(估算)`;
+    return `<div class="fr-item"><div class="fr-names">${r.zh}</div>
+      <div class="fr-sub">${sub}</div>${sparkline(r.series)}
+      <div class="fr-bar"><i style="width:${r.rate !== null ? Math.min(100, Math.max(4, (r.rate! + 0.2) * 100)) : 20}%"></i></div></div>`;
+  }).join("") + `<div class="fr-sub" style="margin-top:6px">数据源: OpenAlex 1.8 亿篇论文实测 (CC0) · 1920-2024 对数曲线</div>`;
+}
 function buildFrontier() {
   if ((document.getElementById("frActive") as HTMLElement).childElementCount) return;
   const act = NODES_.filter(n => n.born! >= 1950 && n.deg! >= 4 && !["Event", "Person"].includes(n.t))
@@ -102,10 +168,11 @@ function buildFrontier() {
       switchView("map"); select(id); flyTo(id!);
     });
   });
-  /* 生长大陆榜 */
+  /* 生长大陆榜: 优先 OpenAlex 实测, 无数据时降级为节点计数 */
+  renderRealGrowth();
   const gr = growthRank();
   const grBox = document.getElementById("frGrowth");
-  if (grBox) grBox!.innerHTML = gr.map(g =>
+  if (grBox && !grBox.childElementCount) grBox!.innerHTML = gr.map(g =>
     '<div class="fr-item"><div class="fr-names">' + g.zh + '</div><div class="fr-sub">2005 年以来新增 ' +
     g.recent + ' 节点 / 全域 ' + g.total + '</div><div class="fr-bar"><i style="width:' +
     Math.round(g.recent / Math.max(1, gr[0].recent) * 100) + '%"></i></div></div>').join("");

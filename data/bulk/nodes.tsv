@@ -165,3 +165,17 @@ f_data	Field	数据科学	Data science	dom_cs	f_data	2008		从数据中提取知
 f_energy	Field	能源科学	Energy systems	dom_eng	f_energy	1882		能源的转换、储存与系统		
 f_transport	Field	交通运输工程	Transportation engineering	dom_eng	f_transport	1863		人与货的空间移动系统		
 f_ocean	Field	海洋科学	Ocean science	dom_earth	f_ocean	1872		洋流、生态与海底的科学	挑战者号航行1872
+tech_search_engine	Technology	搜索引擎	Search engine	dom_cs	f_data	1998		以倒排索引、链接分析与排序学习组织全网信息检索
+tech_fertilizer	Technology	化肥	Chemical fertilizer	dom_agri	f_soil	1913		合成氨工业支撑的氮磷钾养分投入, 现代农业增产的支柱
+tech_compass	Technology	指南针	Magnetic compass	dom_eng	f_transport	-200		利用磁石指向性辨识方位, 大航海时代的先决工具		中国
+tech_antibiotics	Technology	抗生素	Antibiotics	dom_med	f_pharm	1928		选择性抑制或杀灭微生物的代谢物药物家族
+tech_hybridoma	Technology	杂交瘤技术	Hybridoma technology	dom_bio	f_immunology	1975		骨髓瘤细胞与 B 细胞融合, 无限增殖分泌单克隆抗体
+t_strength_of_materials	Theory	材料力学	Strength of materials	dom_eng	f_materials	1638		研究构件在载荷下应力、应变与破坏的科学
+t_bigbang	Theory	大爆炸理论	Big Bang cosmology	dom_physics		1927		宇宙自极热密态膨胀演化的标准宇宙学模型
+c_photovoltaic	Concept	光生伏特效应	Photovoltaic effect	dom_physics		1839		光照半导体结区产生电动势, 太阳能电池的物理基础
+c_stimulated_emission	Concept	受激辐射	Stimulated emission	dom_physics		1917		爱因斯坦预言的相干光放大机制, 激光器的物理心脏
+c_em_induction	Concept	电磁感应	Electromagnetic induction	dom_physics		1831		变化磁通产生电动势, 发电机与电力系统的原理
+c_dna_polymerase	Concept	DNA聚合酶	DNA polymerase	dom_bio	f_molbio	1956		按模板复制 DNA 的酶, PCR 与测序的核心工具
+c_hyperlink	Concept	超文本	Hypertext	dom_cs	f_networks	1965		非线性跳转的文本组织方式, 万维网的信息骨架
+c_immunosuppression	Concept	免疫抑制	Immunosuppression	dom_med	f_clinical	1962		药物降低免疫应答, 让移植器官得以长期存留
+m_restriction_enzyme	Method	限制性内切酶	Restriction enzyme	dom_bio	f_molbio	1970		在特异序列切割 DNA 的细菌防御酶, 分子克隆的剪刀

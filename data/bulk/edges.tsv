@@ -137,3 +137,28 @@ tech_xray	f_clinical	applied_in	0.5	1896
 pr_darkmatter	t_standard_model	relates_to	0.6	1933
 ev_hertz	t_em	marks	0.95	1887
 ev_gravitational	t_gr	marks	0.95	2015
+tech_search_engine	c_hyperlink	depends_on	0.6	1998
+tech_compass	f_transport	part_of	1.0
+tech_search_engine	tech_www	depends_on	0.7	1998
+tech_search_engine	c_hyperlink	depends_on	0.6	1998
+tech_www	c_hyperlink	depends_on	0.85	1989
+tech_fertilizer	t_haber	depends_on	0.9	1913
+t_greenrev	tech_fertilizer	depends_on	0.7	1960
+c_suspension	t_strength_of_materials	depends_on	0.7	1883
+c_skyscraper	t_strength_of_materials	depends_on	0.75	1885
+x_ba980070fb	f_anatomy	depends_on	0.8	1543
+tech_compass	cn_2ceae38114	enables	0.7	-100
+tech_penicillin	tech_antibiotics	enables	0.8	1942
+tech_antibiotics	t_germ	depends_on	0.7	1942
+tech_pv	c_photovoltaic	depends_on	0.9	1954
+i_laser	c_stimulated_emission	depends_on	0.9	1960
+t_bigbang	c_cmb	explains	0.8	1965
+tech_recombinant	m_restriction_enzyme	depends_on	0.9	1972
+x_ec3d6ce1a8	m_restriction_enzyme	depends_on	0.85	1972
+tech_mabs	tech_hybridoma	depends_on	0.9	1975
+x_9af2217610	c_em_induction	depends_on	0.8	1882
+tech_pcr	c_dna_polymerase	depends_on	0.85	1983
+tech_transplant	c_immunosuppression	depends_on	0.85	1962
+c_vaccine	f_immunology	depends_on	0.6	1796
+tech_compass	f_transport	part_of	1.0	
+tech_search_engine	x_b10f39c13b	depends_on	0.85	1998

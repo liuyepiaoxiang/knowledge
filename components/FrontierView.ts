@@ -79,17 +79,18 @@ function growthRank() {
 let growthCache: GrowthData | null = null;
 const COMPLETE_YEAR = 2024;   // 2025/2026 尚不完整, 曲线与增速只算到 2024
 
-/** 域内取 works 最大的概念为代表序列(近似, 避免跨概念重复计数) */
-function domainSeries(g: GrowthData, domId: string): [number, number][] {
+/** 域内取 works 最大的概念为代表序列(近似, 避免跨概念重复计数), 附概念名供展示 */
+function domainSeries(g: GrowthData, domId: string): { series: [number, number][]; concept: string } | null {
   const dom = g.domains[domId];
-  if (!dom) return [];
+  if (!dom) return null;
   let best: [number, number][] = [];
-  for (const series of Object.values(dom)) {
+  let bestName = "";
+  for (const [concept, series] of Object.entries(dom)) {
     const filtered = series.filter(([y]) => y <= COMPLETE_YEAR);
     const last = filtered[filtered.length - 1]?.[1] || 0;
-    if (last > (best[best.length - 1]?.[1] || 0)) best = filtered;
+    if (last > (best[best.length - 1]?.[1] || 0)) { best = filtered; bestName = concept; }
   }
-  return best;
+  return best.length ? { series: best, concept: bestName } : null;
 }
 function growthRate(series: [number, number][]): number | null {
   const y2019 = series.find(([y]) => y === 2019)?.[1];
@@ -117,27 +118,45 @@ async function renderRealGrowth() {
   if (!grBox) return;
   try { growthCache = growthCache || await loadGrowth(); } catch { return; }
   const g = growthCache;
-  const rows: { zh: string; rate: number | null; series: [number, number][]; nodes2019?: number }[] = [];
+  const rows: { zh: string; rate: number | null; series: [number, number][]; concept?: string; nodes2019?: number }[] = [];
   for (const d of DOMAINS_) {
-    const series = domainSeries(g, d.id);
-    const rate = growthRate(series);
-    if (rate === null) {
+    const hit = domainSeries(g, d.id);
+    if (!hit) {
       const fallback = growthRank().find(x => x.zh === d.zh);
-      if (fallback && fallback.recent > 0) rows.push({ zh: d.zh, rate: null, series, nodes2019: fallback.recent });
+      if (fallback && fallback.recent > 0) rows.push({ zh: d.zh, rate: null, series: [], nodes2019: fallback.recent });
       continue;
     }
-    rows.push({ zh: d.zh, rate, series });
+    rows.push({ zh: d.zh, rate: growthRate(hit.series), series: hit.series, concept: hit.concept });
   }
   rows.sort((a, b) => (b.rate ?? -1) - (a.rate ?? -1));
   grBox.innerHTML = rows.map(r => {
     const pct = r.rate !== null ? Math.round(r.rate * 100) : null;
     const sub = r.rate !== null
-      ? `2019→2024 论文量 <b style="color:${pct! >= 30 ? "#5fd68a" : pct! >= 0 ? "#d9b36c" : "#e2606b"}">${pct! >= 0 ? "+" : ""}${pct}%</b> · ${r.series[r.series.length - 1]?.[1].toLocaleString()} 篇/年`
+      ? `<span style="color:var(--dim)">${r.concept}</span> · 2019→2024 论文量 <b style="color:${pct! >= 30 ? "#5fd68a" : pct! >= 0 ? "#d9b36c" : "#e2606b"}">${pct! >= 0 ? "+" : ""}${pct}%</b> · ${r.series[r.series.length - 1]?.[1].toLocaleString()} 篇/年`
       : `2005 年以来新增 ${r.nodes2019} 节点(估算)`;
     return `<div class="fr-item"><div class="fr-names">${r.zh}</div>
       <div class="fr-sub">${sub}</div>${sparkline(r.series)}
       <div class="fr-bar"><i style="width:${r.rate !== null ? Math.min(100, Math.max(4, (r.rate! + 0.2) * 100)) : 20}%"></i></div></div>`;
   }).join("") + `<div class="fr-sub" style="margin-top:6px">数据源: OpenAlex 1.8 亿篇论文实测 (CC0) · 1920-2024 对数曲线</div>`;
+}
+
+/** 领域门户生长区块: 在 dom-hero 后注入该域真实论文量曲线 */
+export async function renderDomainGrowth(id: string) {
+  const box = document.getElementById("domGrowth");
+  if (!box) return;
+  try { growthCache = growthCache || await loadGrowth(); } catch { box.remove(); return; }
+  if (!box.isConnected) return;   /* 用户已切走, 旧响应作废 */
+  const hit = domainSeries(growthCache!, id);
+  if (!hit) { box.remove(); return; }
+  const rate = growthRate(hit.series);
+  const pct = rate !== null ? Math.round(rate * 100) : null;
+  const recent = hit.series.filter(([y]) => y >= 2010);
+  box.innerHTML = `<div class="dom-card"><h3>真实生长 · OpenAlex 实测论文量</h3>` +
+    `<div class="fr-sub">代表概念 <b>${hit.concept}</b>` +
+    (pct !== null ? ` · 2019→2024 <b style="color:${pct >= 30 ? "#5fd68a" : pct >= 0 ? "#d9b36c" : "#e2606b"}">${pct >= 0 ? "+" : ""}${pct}%</b>` : "") +
+    ` · 近年 ${(recent[0]?.[1] || 0).toLocaleString()}→${(recent[recent.length - 1]?.[1] || 0).toLocaleString()} 篇/年</div>` +
+    sparkline(hit.series, 420, 60) +
+    `<div class="fr-sub" style="margin-top:4px">对数尺度 · 1920–2024 (CC0)</div></div>`;
 }
 function buildFrontier() {
   if ((document.getElementById("frActive") as HTMLElement).childElementCount) return;
@@ -206,7 +225,8 @@ function renderDomain(id: string) {
     '<div class="dm-stats"><span><b>' + members.length + "</b>节点</span><span><b>" + edgesIn + "</b>条边</span>" +
     (years.length ? '<span><b>' + Math.min.apply(null, years) + "–" + Math.max.apply(null, years) + "</b>时间跨度</span>" : "") + "</div>" +
     '<p class="dm-one">' + d.one + "</p>" +
-    '<button class="ghost-btn" id="domMap">▷ 在星图中查看</button></div>';
+    '<button class="ghost-btn" id="domMap">▷ 在星图中查看</button></div>' +
+    '<div id="domGrowth"></div>';
   html += '<div class="dom-body">';
   html += '<div class="dom-card"><h3>子领域</h3>';
   for (const f of fields) {
@@ -225,6 +245,7 @@ function renderDomain(id: string) {
   html += "</div></div>";
   (document.getElementById("view-domain") as HTMLElement).innerHTML = html;
   document.getElementById("domMap")!.onclick = () => { switchView("map"); flyTo(id, 1.1); };
+  renderDomainGrowth(id);   /* 异步注入真实生长曲线, 慢于骨架渲染 */
   document.querySelectorAll("#view-domain [data-go]").forEach(el => {
     el.addEventListener("click", () => {
       const gid = el.getAttribute("data-go");

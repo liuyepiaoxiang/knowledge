@@ -11,20 +11,20 @@ window.API_MANIFEST = {
   {
    "file": "nodes.json",
    "desc": "全部节点(含证据/置信度)",
-   "kb": 7170.9,
-   "bytes": 7343001.6
+   "kb": 6974.9,
+   "bytes": 7142297.6
   },
   {
    "file": "edges.json",
    "desc": "全部边",
-   "kb": 14457.5,
-   "bytes": 14804480.0
+   "kb": 13371.4,
+   "bytes": 13692313.6
   },
   {
    "file": "graph.json",
    "desc": "全图一次拉取",
-   "kb": 22638.0,
-   "bytes": 23181312.0
+   "kb": 21319.1,
+   "bytes": 21830758.4
   },
   {
    "file": "stories.json",

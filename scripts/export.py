@@ -30,9 +30,13 @@ def main():
         ev[r["node_id"]].extend([r["grade"], r["source"]])
     ev_list = cur.execute("SELECT node_id,grade FROM evidence").fetchall()
     ev_list = [{"g": r["grade"]} for r in ev_list]
+    # 策展剔除的节点(墓碑保留在库, 不上站): 不导出节点本体, 其连边一并剪掉
+    excluded = {r["id"] for r in cur.execute("SELECT id FROM nodes WHERE status='剔除候选'")}
     nodes = []
     for r in cur.execute("""SELECT id,type,zh,en,domain,born,died,one_liner,why,example,
                             status,tradition,confidence FROM nodes"""):
+        if r["id"] in excluded:
+            continue
         evs = ev.get(r["id"], [])
         nodes.append({
             "id": r["id"], "t": r["type"], "zh": r["zh"], "en": r["en"], "dom": r["domain"],
@@ -47,6 +51,8 @@ def main():
         ctx.setdefault(key, r["sentence"])
     edges = []
     for r in cur.execute("SELECT src,dst,type,weight,since FROM edges"):
+        if r["src"] in excluded or r["dst"] in excluded:
+            continue
         c = ctx.get(tuple(sorted((r["src"], r["dst"]))))
         edges.append({"from": r["src"], "to": r["dst"], "type": r["type"],
                       "weight": r["weight"], "since": r["since"], "ctx": c})

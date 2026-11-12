@@ -1,7 +1,10 @@
 import type { ExtData, GraphCore, GrowthData, Meta } from "./types";
 
+/* 会话内缓存穿透: 同一会话里数据只拉一次, 重开页面/硬刷新后重新拉取。
+ * 静态托管常给 JSON 发启发式缓存, 导出更新后页面会读到旧数据 —— 用
+ * cache:"no-cache" 协商, 304 时仍走浏览器缓存, 不浪费带宽。 */
 async function fetchJson<T>(url: string): Promise<T> {
-  const r = await fetch(url);
+  const r = await fetch(url, { cache: "no-cache" });
   if (!r.ok) throw new Error(`加载失败 ${url} (HTTP ${r.status})`);
   return r.json() as Promise<T>;
 }

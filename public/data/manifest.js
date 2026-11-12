@@ -17,14 +17,14 @@ window.API_MANIFEST = {
   {
    "file": "edges.json",
    "desc": "全部边",
-   "kb": 14437.2,
-   "bytes": 14783692.8
+   "kb": 14449.9,
+   "bytes": 14796697.6
   },
   {
    "file": "graph.json",
    "desc": "全图一次拉取",
-   "kb": 22611.2,
-   "bytes": 23153868.8
+   "kb": 22624.6,
+   "bytes": 23167590.4
   },
   {
    "file": "stories.json",

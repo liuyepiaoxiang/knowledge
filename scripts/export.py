@@ -16,7 +16,7 @@ for _s in (sys.stdout, sys.stderr):
 ROOT = Path(__file__).resolve().parents[1]
 os.chdir(ROOT)
 
-EDITION = "v0.9"
+EDITION = "v0.10"
 
 def main():
     con = sqlite3.connect("file:atlas.db?mode=ro", uri=True)

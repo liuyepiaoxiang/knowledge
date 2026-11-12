@@ -152,7 +152,6 @@ function buildFrontier() {
   const openPr = NODES_.filter(n => n.t === "Problem" && (n.status === "前沿" || n.status === "争议"));
   (document.getElementById("frBlock") as HTMLElement).innerHTML =
     blocks.map(x => '<div class="fr-item" data-imp="' + x.a.id + '" data-go="' + x.a.id + '"><div class="fr-names"><i class="dot" style="background:' + TYPES[x.a.t].color + '"></i>' + x.a.zh + '<span class="x">受制于</span><i class="dot" style="background:' + TYPES[x.b.t].color + '"></i>' + x.b.zh + "</div>" +
-      x.a.zh + '<span class="x">受制于</span><i class="dot" style="background:' + TYPES[x.b.t].color + '"></i>' + x.b.zh + "</div>" +
       "<div class='fr-sub'>" + (x.a.one || "") + "</div></div>").join("") +
     openPr.map(n => '<div class="fr-item" data-go="' + n.id + '"><div class="fr-names"><i class="dot" style="background:' + TYPES[n.t].color + '"></i>' +
       n.zh + '<span class="x">' + n.status + "</span></div><div class='fr-sub'>" + n.one + "</div></div>").join("");

@@ -1,6 +1,6 @@
 /* 由 export.py 生成 */
 window.API_MANIFEST = {
- "generated": "2026-11-12",
+ "generated": "2026-11-13",
  "files": [
   {
    "file": "meta.json",

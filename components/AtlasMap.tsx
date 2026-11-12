@@ -5,12 +5,12 @@
  * 1632-1653(boot)。骨架 DOM 在 app/page.tsx, 组件本身不渲染任何内容。
  */
 import { useEffect } from "react";
-import { loadCore, loadExt } from "@/lib/loader";
+import { loadCore, loadExt, loadMeta } from "@/lib/loader";
 import {
   CN_TOPIC_EDGES, DOMAIN_IDS, E, NODES_, P, REDUCED, S, YEAR_MAX, YEAR_MIN,
   byId, canvasSize, initGraph, setCNAll, setForceDraw,
 } from "@/lib/state";
-import type { GraphEdge } from "@/lib/types";
+import type { GraphEdge, Meta } from "@/lib/types";
 import { SXA, SYA, flyTo, initRender, refreshHL, resize, setPanelEl, tick, zoomAt } from "@/lib/render";
 import { createSimWorker, reheat, sendPin, sendSimAdd, sendSimInit, sendUnpin, step } from "@/lib/sim";
 import { route, routeSelect, switchView } from "@/lib/router";
@@ -121,8 +121,14 @@ export default function AtlasMap() {
       if (stamp) stamp.textContent = "第一版次 · " + NODES_.length + " 节点 · " + E.length + " 边";
       const stampNo = document.getElementById("stampNo");
       if (stampNo) stampNo.textContent = "底图 · 第一版次 · " + NODES_.length + " 节点 / " + E.length + " 边";
+      /* 全量版次 (meta.json): 核心层先行渲染, ConceptNet 纹理层按需并入, 页首先报全量 */
+      loadMeta().then(m => {
+        const full = (c: Meta["counts"]) => c.nodes.toLocaleString() + " 节点 · " + c.edges.toLocaleString() + " 边";
+        if (stamp) stamp.textContent = "第一版次 (" + m.edition + ") · " + full(m.counts);
+        if (stampNo) stampNo.textContent = "底图 · 第一版次 (" + m.edition + ") · " + m.counts.nodes.toLocaleString() + " 节点 / " + m.counts.edges.toLocaleString() + " 边";
+      }).catch(() => { /* 无 meta.json 时保留核心层计数 */ });
       const stampDate = document.getElementById("stampDate");
-      if (stampDate) stampDate.textContent = "绘于 2026 年 10 月";
+      if (stampDate) stampDate.textContent = "绘于 2026 年 11 月";
       S.k = 0.13; S.tx = canvasSize.W / 2; S.ty = canvasSize.H / 2;
       buildMetrics();     /* js/app.js:1641 (T11 接回) */
       /* Worker 模式下模拟在 Worker 侧预热, 主线程预热降载(避免启动同步阻塞) */

@@ -2,7 +2,7 @@
 
 一张会生长的知识地图：看清知识如何长成技术，技术如何反哺知识。
 
-**当前版次：v0.9（已交付）** —— **23035 节点 / 92902 边 / 17 个学科域**（含开放图谱导入层 21k ConceptNet 概念），**十倍生成器建成**：ConceptNet 5.7 全量导入 + 校准报告 67%。**性能优化**：按域分组斥力(17× 更少对)、Topic 静态排除(模拟只跑 1700 节点)、边合批(93k stroke→15)、视口裁剪、脏标记、两层加载(核心 2MB 秒开 + 扩展 15MB 懒合并)、FPS 计数器。打开 F12 Console 看 FPS。**全部 6 个维基分片（1.6GB，CC BY-SA）已下载并本地提取完毕**：`wiki_extract.py` 用 Aho-Corasick 扫描约 140 万篇文章（只扫到一半的匹配名称），累计提取 3600 个概念节点 + 5000 条真实文本共现边，全部 C 级标注 CC BY-SA 溯源，`curate.py` 可逐条复核或剔除。
+**当前版次：v0.10** —— **20718 节点 / 79705 边 / 17 个学科域**（含开放图谱导入层 18.8k ConceptNet 概念；v0.10 纹理分诊清除 2317 个非概念噪声），**真实生长曲线**：接入 OpenAlex 1.8 亿篇论文实测（CC0），前沿页生长榜按 1920–2024 对数 sparkline 展示各域 2019→2024 论文量增速（13 域 2540 条数据）。**生长链语料 batch5**：depends_on 边 156→253（大语言模型→Transformer架构/反向传播、mRNA疫苗平台→核苷修饰/脂质纳米颗粒、哈伯-博施固氮→催化、社会网络分析→图论…）。**性能优化**：按域分组斥力(17× 更少对)、Topic 静态排除(模拟只跑 1700 节点)、边合批(93k stroke→15)、视口裁剪、脏标记、两层加载(核心 2MB 秒开 + 扩展 15MB 懒合并)、FPS 计数器。打开 F12 Console 看 FPS。**全部 6 个维基分片（1.6GB，CC BY-SA）已下载并本地提取完毕**：`wiki_extract.py` 用 Aho-Corasick 扫描约 140 万篇文章（只扫到一半的匹配名称），累计提取 3600 个概念节点 + 5000 条真实文本共现边，全部 C 级标注 CC BY-SA 溯源，`curate.py` 可逐条复核或剔除。
 
 - **设计蓝图**：[知识技术底图-十倍扩展设计.md](知识技术底图-十倍扩展设计.md)
 
@@ -53,7 +53,7 @@ data/           种子与语料(seed.js, bulk/, corpus/)
 |---|---|---|---|
 | **ConceptNet 5.7** | `https://hf-mirror.com/datasets/conceptnet5/conceptnet5/resolve/main/conceptnet5/train-*.parquet` | CC BY-SA 4.0 | 48 万中文断言 → 21k 概念节点 / 84k 类型边 |
 | **Wikimedia Wikipedia 中文** | `https://hf-mirror.com/datasets/wikimedia/wikipedia/resolve/main/20231101.zh/train-*.parquet` | CC BY-SA 3.0 | 23 万篇文章 → 摘要/年份补全 + 1200 条真实共现边 + 600 新概念 |
-| **OpenAlex**（规划中） | `https://openalex.org` · 2.5 亿论文 | CC0 | 引用网络→奠基边 |
+| **OpenAlex**（v0.10 已接入） | `https://api.openalex.org` · 1.8 亿论文 | CC0 | 各域按年论文量→真实生长曲线（`scripts/openalex_growth.py` → `growth_data` 表 → `public/data/growth.json` → 前沿页 sparkline） |
 | **Wikidata**（规划中） | `https://dumps.wikimedia.org/wikidatawiki/entities` · 1 亿实体 | CC0 | 类型体系→骨架 |
 
 > 维基百科 / Wikidata 原始站点在本网络不可达，通过 **hf-mirror.com**（HuggingFace 国内镜像）下载 parquet 分片后本地处理。
@@ -100,7 +100,7 @@ python scripts/db.py query "SELECT ..."        # 只读 SQL
 |---|---|---|
 | **星图** `#/atlas` | 全景长什么样？ | 16 域成簇+大陆光斑+域名常显；提取层(主题)作为背景纹理降权绘制；边按缩放分级 LOD；脏标记渲染(空闲零 CPU) |
 | **河流** `#/flow` | 知识怎么长成技术？ | 五级成熟度管道桑基图 |
-| **前沿** `#/frontier` | 哪里在生长/卡住/漏接？ | v2：四张榜单（活跃/瓶颈传导影响面/类型化待连接/生长大陆）+ 星图热力层 |
+| **前沿** `#/frontier` | 哪里在生长/卡住/漏接？ | v3：四张榜单（活跃/瓶颈传导影响面/类型化待连接/**OpenAlex 真实生长榜**——1920–2024 对数 sparkline + 2019→2024 论文量增速）+ 星图热力层 |
 | **时间轴** `#/timeline` | 每个时代发生了什么？ | 画布密度视图：淡蓝直方图=各域节点分布（可承载任意规模），彩色点=已策展节点（贪心防重叠标签），点击密度块展开该时段完整清单，点彩点直接开概念卡 |
 | **图志** `#/about` | 方法论是什么？ | 八条生长机制、成熟度管道、证据分级制度 |
 | **开放 API** `#/api` | AI Agent 怎么用？ | 静态 JSON 端点(graph.json 一次拉取) + SQLite 查询层 |

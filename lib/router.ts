@@ -2,9 +2,9 @@ import { S, byId, setForceDraw } from "./state";
 import { refreshHL } from "./render";
 
 /* ---------- 视图切换与哈希路由 (js/app.js:1162-1211 搬运) ---------- */
-export const VIEW_SECTIONS: Record<string, string> = { map: "view-map", flow: "view-flow", frontier: "view-frontier", timeline: "view-timeline", about: "view-about", api: "view-api", domain: "view-domain", curate: "view-curate" };
-export const VIEW_HASH: Record<string, string> = { map: "atlas", flow: "flow", frontier: "frontier", timeline: "timeline", about: "about", api: "api", domain: "domain", curate: "curate" };
-export const VIEW_TITLE: Record<string, string> = { map: "星图", flow: "河流 · 成熟度管道", frontier: "前沿", timeline: "时间轴", about: "图志", api: "开放 API", domain: "领域", curate: "策展台" };
+export const VIEW_SECTIONS: Record<string, string> = { map: "view-map", flow: "view-flow", frontier: "view-frontier", timeline: "view-timeline", tree: "view-tree", about: "view-about", api: "view-api", domain: "view-domain", curate: "view-curate" };
+export const VIEW_HASH: Record<string, string> = { map: "atlas", flow: "flow", frontier: "frontier", timeline: "timeline", tree: "tree", about: "about", api: "api", domain: "domain", curate: "curate" };
+export const VIEW_TITLE: Record<string, string> = { map: "星图", flow: "河流 · 成熟度管道", frontier: "前沿", timeline: "时间轴", tree: "生命之树", about: "图志", api: "开放 API", domain: "领域", curate: "策展台" };
 
 /** 各视图注册懒构建器（FlowView/TimelineView 等在挂载时注册），解耦 route() 对视图模块的直接依赖。
  *  domain 构建器接收域节点 id（对应源码 renderDomain(domain)）。 */
@@ -28,6 +28,7 @@ export function switchView(v: string, opts?: { silent?: boolean; domain?: string
   document.querySelectorAll<HTMLElement>(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === v));
   for (const k in VIEW_SECTIONS) document.getElementById(VIEW_SECTIONS[k])!.hidden = k !== v;
   if (v === "timeline") viewBuilders.timeline?.();
+  if (v === "tree") viewBuilders.tree?.();
   if (v === "flow") viewBuilders.flow?.();
   if (v === "frontier") viewBuilders.frontier?.();
   if (v === "api") viewBuilders.api?.();

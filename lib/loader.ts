@@ -1,4 +1,4 @@
-import type { ExtData, GraphCore, GrowthData, Meta } from "./types";
+import type { ExtData, GraphCore, GrowthData, Meta, TreeData } from "./types";
 
 /* 会话内缓存穿透: 同一会话里数据只拉一次, 重开页面/硬刷新后重新拉取。
  * 静态托管常给 JSON 发启发式缓存, 导出更新后页面会读到旧数据 —— 用
@@ -23,4 +23,8 @@ export function loadMeta(): Promise<Meta> {
 
 export function loadGrowth(): Promise<GrowthData> {
   return fetchJson<GrowthData>("/data/growth.json");
+}
+
+export function loadTree(): Promise<TreeData> {
+  return fetchJson<TreeData>("/data/tree.json");
 }

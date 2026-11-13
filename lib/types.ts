@@ -96,3 +96,19 @@ export interface GrowthData {
   retrieved: string;
   domains: Record<string, Record<string, [number, number][]>>; // domId -> concept -> [year, works][]
 }
+
+/** 生命之树 (tree.json, build_tree.py 生成) */
+export interface TreeGraft { id: string; zh: string; dom: string; w: number }
+export interface TreeNode {
+  id: string; zh: string; t: string; dom: string;
+  y: number | null;          /* 出生年; 域根=域内最早年 */
+  p: string | null;          /* 树父(生长来源) */
+  g: TreeGraft[];            /* 跨域嫁接(交叉生长证据) */
+  leaf: boolean;             /* 无子 → 知识边界叶尖 */
+  deg: number;
+}
+export interface TreeData {
+  meta: { generated: string; nodes: number; cross: number; roots: number };
+  domains: { id: string; zh: string }[];
+  nodes: TreeNode[];
+}

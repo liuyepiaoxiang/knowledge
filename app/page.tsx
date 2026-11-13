@@ -13,6 +13,7 @@ export default function Home() {
           <button className="tab" data-view="flow">河流</button>
           <button className="tab" data-view="frontier">前沿</button>
           <button className="tab" data-view="timeline">时间轴</button>
+          <button className="tab" data-view="tree">生命树</button>
           <button className="tab" data-view="about">图志</button>
           <button className="tab" data-view="api">开放 API</button>
           <button className="tab" data-view="curate">策展台</button>
@@ -110,6 +111,10 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ============ 生命之树 ============ */}
+        <section id="view-tree" hidden>
+          <div id="treeScroll"><canvas id="treeCv" /></div>
+        </section>
         {/* ============ 时间轴 ============ */}
         <section id="view-timeline" hidden>
           <div id="tlHead">

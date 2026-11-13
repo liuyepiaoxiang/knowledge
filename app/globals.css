@@ -429,3 +429,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .tl-node { transition: none; }
 }
+
+/* 生命之树 (v0.11) */
+#view-tree { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+#treeScroll { flex: 1; overflow: auto; padding: 10px 0 24px 18px; position: relative; }
+#treeCv { display: block; cursor: default; }

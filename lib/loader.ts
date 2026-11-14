@@ -1,4 +1,4 @@
-import type { ExtData, GraphCore, GrowthData, Meta, TreeData } from "./types";
+import type { ExtData, GraphCore, GrowthData, Meta, TextureBucket, TextureIdx, TreeData } from "./types";
 
 /* 会话内缓存穿透: 同一会话里数据只拉一次, 重开页面/硬刷新后重新拉取。
  * 静态托管常给 JSON 发启发式缓存, 导出更新后页面会读到旧数据 —— 用
@@ -27,4 +27,12 @@ export function loadGrowth(): Promise<GrowthData> {
 
 export function loadTree(): Promise<TreeData> {
   return fetchJson<TreeData>("/data/tree.json");
+}
+
+export function loadIdx(): Promise<TextureIdx> {
+  return fetchJson<TextureIdx>("/data/idx.json");
+}
+
+export function loadTextureBucket(b: number): Promise<TextureBucket> {
+  return fetchJson<TextureBucket>("/data/tex_" + String(b).padStart(2, "0") + ".json");
 }

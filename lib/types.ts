@@ -112,3 +112,10 @@ export interface TreeData {
   domains: { id: string; zh: string }[];
   nodes: TreeNode[];
 }
+
+/** 百万纹理层 (idx.json / tex_NN.json, build_texture.py 生成) */
+export type TextureIdx = [string, string, number, number][];   // [zh, id, deg, bucket]
+export interface TextureBucket {
+  n: Record<string, [string, string, string, number]>;  // id -> [zh, t, dom, deg]
+  e: [string, string, string, number][];                // [src, dst, type, w]
+}

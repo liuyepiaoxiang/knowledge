@@ -33,6 +33,7 @@ def main():
         head = f.readline()
         for ln in f:
             cols = (ln.rstrip("\n").split("\t") + ["", ""])[:4]
+            if ln.lstrip().startswith("#"): continue   # 批次注释头
             if not cols[0]: continue
             rows.append(cols)
 

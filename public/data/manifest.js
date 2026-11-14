@@ -1,6 +1,6 @@
 /* 由 export.py 生成 */
 window.API_MANIFEST = {
- "generated": "2026-11-13",
+ "generated": "2026-11-14",
  "files": [
   {
    "file": "meta.json",
@@ -11,20 +11,20 @@ window.API_MANIFEST = {
   {
    "file": "nodes.json",
    "desc": "全部节点(含证据/置信度)",
-   "kb": 6975.1,
-   "bytes": 7142502.4
+   "kb": 6991.2,
+   "bytes": 7158988.8
   },
   {
    "file": "edges.json",
    "desc": "全部边",
-   "kb": 12863.3,
-   "bytes": 13172019.2
+   "kb": 12877.5,
+   "bytes": 13186560.0
   },
   {
    "file": "graph.json",
    "desc": "全图一次拉取",
-   "kb": 20797.9,
-   "bytes": 21297049.6
+   "kb": 20829.7,
+   "bytes": 21329612.8
   },
   {
    "file": "stories.json",

@@ -9,16 +9,9 @@ import { TYPES } from "../lib/theme";
 import { flyTo } from "../lib/render";
 import { select } from "./ConceptPanel";
 import { endStory } from "./Stories";
-import { loadIdx, loadTextureBucket } from "../lib/loader";
-import { mergeGraph, texNode } from "../lib/merge";
+import { loadTextureBucket } from "../lib/loader";
+import { ensureIdx, mergeGraph, texNode } from "../lib/merge";
 
-/* ---------- 百万纹理层搜索 (v0.11 P2) ----------
- * idx.json (度>=30, 20.8万条) 懒加载一次; 命中后点击拉对应 tex_NN 桶(~4MB)合并一跳邻域 */
-let idxPromise: Promise<[string, string, number, number][]> | null = null;
-function ensureIdx() {
-  if (!idxPromise) idxPromise = loadIdx().catch(() => { idxPromise = null; return [] as [string, string, number, number][]; });
-  return idxPromise;
-}
 
 let inited = false;
 export function initSearch() {

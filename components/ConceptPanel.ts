@@ -8,6 +8,7 @@ import type { GraphEdge } from "../lib/types";
 import { isFossil } from "../lib/graph";
 import { TYPES } from "../lib/theme";
 import { flyTo, refreshHL } from "../lib/render";
+import { expandCnt } from "../lib/merge";
 import { setHash, switchView } from "../lib/router";
 
 /* ---------- 概念卡面板 ---------- */
@@ -71,6 +72,20 @@ export function select(id: string | null) {
     return;
   }
   const n = byId[id];
+  if (!n && id.startsWith("cnt_")) {
+    /* 纹理层节点未载入: 异步拉桶展开后重选 (无限漫游, 深链接 #/node/cnt_* 同路径) */
+    panel.hidden = false;
+    panel.innerHTML = '<button class="p-close" aria-label="关闭">✕</button>' +
+      '<div class="p-sec"><h4>纹理层</h4><p>正在载入邻域…</p></div>';
+    panel.querySelector<HTMLButtonElement>(".p-close")!.onclick = () => select(null);
+    expandCnt(id).then(ok => {
+      if (ok) { select(id); flyTo(id); }
+      else panel.innerHTML = '<button class="p-close" aria-label="关闭">✕</button>' +
+        '<div class="p-sec"><h4>纹理层</h4><p>未找到该节点（度 &lt; 30 的纹理未建邻域包）。</p></div>',
+        panel.querySelector<HTMLButtonElement>(".p-close")!.onclick = () => select(null);
+    });
+    return;
+  }
   const T = TYPES[n.t];
   let html = '<button class="p-close" aria-label="关闭">✕</button>';
   html += '<span class="p-type"><i class="dot" style="background:' + T.color + '"></i>' + T.zh +

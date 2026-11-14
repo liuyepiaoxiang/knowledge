@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """build_texture.py v2 — 百万纹理层搜索索引 + 分桶邻域子图 (P2, 2026-11-14)
 idx.json:        [[zh, id, deg], ...] 度>=30 cnt_ 节点(搜索框懒加载)
-tex_{NN}.json:   64 桶, 桶=节点id哈希; 每条边存两端点各自桶中 →
+tex_{NN}.json:   256 桶, 桶=节点id哈希; 每条边存两端点各自桶中 →
                  点击任一命中只拉一个桶即得完整一跳邻域
 运行: python scripts/build_texture.py
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MIN_DEG = 30
-BUCKETS = 64
+BUCKETS = 256
 
 def bucket_of(nid: str) -> int:
     return int(hashlib.md5(nid.encode()).hexdigest()[:6], 16) % BUCKETS

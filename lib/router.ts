@@ -45,7 +45,8 @@ export function route(): void {
   const slash = h.indexOf("/");
   const head = slash < 0 ? h : h.slice(0, slash);
   const arg = slash < 0 ? null : h.slice(slash + 1);
-  if (head === "node" && arg && byId[arg]) {
+  if (head === "node" && arg && (byId[arg] || arg.startsWith("cnt_"))) {
+    /* cnt_ 纹理节点可能未载入 → select 内部自动拉桶展开 (v0.11 无限漫游) */
     if (S.view !== "map") { S.view = "map"; document.body.dataset.view = "map"; for (const k in VIEW_SECTIONS) document.getElementById(VIEW_SECTIONS[k])!.hidden = k !== "map"; }
     routeSelect.fn?.(arg);
     S.needFly = arg;   /* 相机飞行推迟到画布尺寸就绪 */

@@ -218,3 +218,5 @@ t_drone	Technology	四旋翼无人机	Quadcopter drone	dom_eng	f_aero	2010		四�
 t_reusable	Technology	可重复使用火箭	Reusable rocket	dom_eng	f_aero	2015		垂直回收复用火箭一级, 航天成本降一个量级		
 fld_compling	Field	计算语言学	Computational linguistics	dom_hum	dom_hum	1957		用计算方法研究语言的交叉学科		
 m_evidpol	Method	循证政策	Evidence-based policy	dom_law	f_admin	2010		以随机试验与数据评估公共政策		
+t_protdesign	Technology	蛋白质设计	Protein design	dom_bio	f_structbio	2003		从头设计自然界不存在的蛋白质(2024诺奖)		
+m_syngas	Method	合成气	Syngas	dom_chem	dom_chem	1925		CO+H2混合气, 煤化工与费托合成的基础		

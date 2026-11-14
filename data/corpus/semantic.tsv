@@ -936,3 +936,8 @@ CAR-T细胞疗法	基因	depends_on	0.6
 计算语言学	大语言模型	enables	0.6
 循证政策	循证医学	depends_on	0.7
 循证政策	气候变化	applied_in	0.4
+蛋白质设计	蛋白质折叠	depends_on	0.8
+蛋白质设计	深度学习	depends_on	0.6
+蛋白质设计	蛋白质数据库	depends_on	0.7
+蛋白质设计	药物设计	applied_in	0.7
+合成气	催化	depends_on	0.8

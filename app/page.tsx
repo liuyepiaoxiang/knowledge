@@ -39,6 +39,7 @@ export default function Home() {
 
           <div id="timebar">
             <button id="playBtn" title="从最早年代重放整张地图的生长">▷ 重放生长</button>
+            <button id="resetBtn" title="复位年代与视角">⟲ 复位</button>
             <div id="sliderWrap">
               <input id="yearRange" type="range" min={0} max={1000} defaultValue={1000} step={1} aria-label="年代尺(分段线性)" />
               <div id="ticks">

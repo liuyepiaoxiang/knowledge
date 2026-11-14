@@ -104,6 +104,7 @@ body {
   font-family: var(--sans); letter-spacing: 1px; white-space: nowrap;
 }
 #playBtn:hover { background: rgba(217,179,108,.1); }
+#resetBtn { margin-left: 6px; }
 #sliderWrap { flex: 1; position: relative; padding-bottom: 14px; }
 #yearRange {
   -webkit-appearance: none; appearance: none; width: 100%; height: 3px; border-radius: 2px;

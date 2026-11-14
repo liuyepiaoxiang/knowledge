@@ -17,7 +17,7 @@ import { route, routeSelect, switchView } from "@/lib/router";
 import { isFossil, shownIdx } from "@/lib/graph";
 import { TYPES } from "@/lib/theme";
 import { select } from "./ConceptPanel";
-import { initTimeBar, startPlay, syncTimeUI } from "./TimeBar";
+import { initTimeBar, syncTimeUI } from "./TimeBar";
 import { buildLegend } from "./Legend";
 import { buildStories } from "./Stories";
 import { initSearch } from "./SearchBox";
@@ -140,11 +140,19 @@ export default function AtlasMap() {
       for (let i = 0; i < warm; i++) step();   /* 预热布局, 防止 rAF 节流时开幕松散 */
       const h0 = location.hash.replace(/^#\/?/, "");
       const deepLink = h0 && h0 !== "atlas";
-      if (REDUCED || deepLink) { S.year = YEAR_MAX; syncTimeUI(); }
-      else { S.year = YEAR_MIN; syncTimeUI(); startPlay(6500); }   /* 开幕: 地图按年代生长 */
+      /* 普通加载直接开满图: 开幕生长动画依赖 rAF, 在隐藏/后台面板中被冻结会
+       * 永远停在远古年代 = 用户看到"空图"。生长体验保留在 ▷重放生长 按钮(用户
+       * 主动点击时面板必在前台, rAF 正常)。 */
+      S.year = YEAR_MAX; syncTimeUI();
       if (deepLink) route(); else switchView("map", { silent: true });
       tick();
       extTimer = setTimeout(mergeExt, 1500);
+      /* ⟲ 复位: 年代回 2026 + 视角回默认(任何时候都能从"看不见"状态自救) */
+      const resetBtn = document.getElementById("resetBtn");
+      if (resetBtn) resetBtn.onclick = () => {
+        S.year = YEAR_MAX; S.k = 0.13; S.tx = canvasSize.W / 2; S.ty = canvasSize.H / 2;
+        syncTimeUI(); setForceDraw(true);
+      };
     }
 
     /* ---------- 指针交互 (js/app.js:607-686 原样; forceDraw → setForceDraw,

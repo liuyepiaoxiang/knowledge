@@ -28,16 +28,18 @@ def main():
         print("— 待策展(C级, 未判)分域 —")
         for r in cur.execute("""SELECT d.zh, COUNT(*) c FROM nodes n
                 JOIN evidence v ON n.id=v.node_id JOIN domains d ON n.domain=d.id
-                WHERE v.grade='C' AND n.id NOT LIKE 'cn_%' AND (n.status IS NULL OR n.status != '剔除候选')
+                WHERE v.grade='C' AND n.id NOT LIKE 'cn_%' AND n.id NOT LIKE 'cnt_%'
+                  AND (n.status IS NULL OR n.status != '剔除候选')
                 GROUP BY n.domain ORDER BY c DESC"""):
             print(f"  {r['zh']:<12} {r['c']:>4}")
         b = cur.execute("SELECT COUNT(*) FROM evidence WHERE grade='B' OR grade='A'").fetchone()[0]
         c_core = cur.execute("""SELECT COUNT(*) FROM nodes n JOIN evidence v ON n.id=v.node_id
-            WHERE v.grade='C' AND n.id NOT LIKE 'cn_%' AND (n.status IS NULL OR n.status != '剔除候选')""").fetchone()[0]
+            WHERE v.grade='C' AND n.id NOT LIKE 'cn_%' AND n.id NOT LIKE 'cnt_%'
+            AND (n.status IS NULL OR n.status != '剔除候选')""").fetchone()[0]
         c_rej = cur.execute("""SELECT COUNT(*) FROM nodes n JOIN evidence v ON n.id=v.node_id
             WHERE v.grade='C' AND n.status='剔除候选'""").fetchone()[0]
         c_cn = cur.execute("""SELECT COUNT(*) FROM nodes n JOIN evidence v ON n.id=v.node_id
-            WHERE v.grade='C' AND n.id LIKE 'cn_%'""").fetchone()[0]
+            WHERE v.grade='C' AND (n.id LIKE 'cn_%' OR n.id LIKE 'cnt_%')""").fetchone()[0]
         print(f"— 总量: 已复核 {b} · 核心待审 {c_core} · 剔除候选(墓碑) {c_rej} · cn_纹理(按设计保留) {c_cn} —")
 
     elif cmd == "pending":

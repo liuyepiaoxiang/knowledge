@@ -23,8 +23,8 @@ window.API_MANIFEST = {
   {
    "file": "graph.json",
    "desc": "全图一次拉取",
-   "kb": 20832.0,
-   "bytes": 21331968.0
+   "kb": 20832.1,
+   "bytes": 21332070.4
   },
   {
    "file": "stories.json",

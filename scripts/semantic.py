@@ -17,7 +17,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def resolve(cur, zh):
-    r = cur.execute("SELECT id FROM nodes WHERE zh=?", (zh,)).fetchone()
+    r = cur.execute("SELECT id FROM nodes WHERE zh=? AND id NOT LIKE 'cnt_%' "
+                    "AND id NOT LIKE 'cn_%' "
+                    "LIMIT 1", (zh,)).fetchone() or         cur.execute("SELECT id FROM nodes WHERE zh=? AND id NOT LIKE 'cnt_%' LIMIT 1", (zh,)).fetchone()
     return r[0] if r else None
 
 def main():

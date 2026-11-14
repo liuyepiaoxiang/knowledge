@@ -27,12 +27,13 @@ def main():
 
     alive = {}   # id -> row
     for r in cur.execute("""SELECT id, type, zh, en, domain, born, degree FROM nodes
-                            WHERE id NOT LIKE 'cn_%' AND (status IS NULL OR status != '剔除候选')"""):
+                            WHERE id NOT LIKE 'cn_%' AND id NOT LIKE 'cnt_%'
+      AND (status IS NULL OR status != '剔除候选')"""):
         alive[r["id"]] = r
     # 域出生年 = 域内最早节点年
     dom_born = {}
     for r in cur.execute("""SELECT domain, MIN(born) AS b FROM nodes
-                            WHERE id NOT LIKE 'cn_%' AND born IS NOT NULL
+                            WHERE id NOT LIKE 'cn_%' AND id NOT LIKE 'cnt_%' AND born IS NOT NULL
                             AND (status IS NULL OR status != '剔除候选') GROUP BY domain"""):
         dom_born[r["domain"]] = r["b"]
 

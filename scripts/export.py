@@ -28,13 +28,18 @@ def main():
     ev = defaultdict(list)
     for r in cur.execute("SELECT node_id,grade,source FROM evidence ORDER BY rowid"):
         ev[r["node_id"]].extend([r["grade"], r["source"]])
-    ev_list = cur.execute("SELECT node_id,grade FROM evidence").fetchall()
-    ev_list = [{"g": r["grade"]} for r in ev_list]
+    # layers 计数走 SQL(库已百万级, 全取 evidence 列表太重)
+    n_b = cur.execute("""SELECT COUNT(*) FROM evidence WHERE grade IN ('A','B')""").fetchone()[0]
+    n_c = cur.execute("""SELECT COUNT(*) FROM evidence WHERE grade='C'
+                         AND node_id NOT LIKE 'cnt_%'""").fetchone()[0]
+    n_c_tex = cur.execute("""SELECT COUNT(*) FROM evidence WHERE grade='C'
+                             AND node_id LIKE 'cnt_%'""").fetchone()[0]
     # 策展剔除的节点(墓碑保留在库, 不上站): 不导出节点本体, 其连边一并剪掉
     excluded = {r["id"] for r in cur.execute("SELECT id FROM nodes WHERE status='剔除候选'")}
     nodes = []
     for r in cur.execute("""SELECT id,type,zh,en,domain,born,died,one_liner,why,example,
-                            status,tradition,confidence FROM nodes"""):
+                            status,tradition,confidence FROM nodes
+                            WHERE id NOT LIKE 'cnt_%'"""):   # 百万纹理层(P1)只留库, 不进数据文件
         if r["id"] in excluded:
             continue
         evs = ev.get(r["id"], [])
@@ -50,7 +55,8 @@ def main():
         key = tuple(sorted((r["src"], r["dst"])))
         ctx.setdefault(key, r["sentence"])
     edges = []
-    for r in cur.execute("SELECT src,dst,type,weight,since FROM edges"):
+    for r in cur.execute("""SELECT src,dst,type,weight,since FROM edges
+                            WHERE src NOT LIKE 'cnt_%' AND dst NOT LIKE 'cnt_%'"""):
         if r["src"] in excluded or r["dst"] in excluded:
             continue
         c = ctx.get(tuple(sorted((r["src"], r["dst"]))))
@@ -68,9 +74,11 @@ def main():
         "name": "知识大地 Terra Cognita · 人类知识与技术底图",
         "edition": EDITION,
         "generated": date.today().isoformat(),
-        "counts": {"nodes": len(nodes), "edges": len(edges), "domains": len(domains)},
-        "layers": {"B": sum(1 for e in ev_list if e["g"] in ("A", "B")),
-                   "C": sum(1 for e in ev_list if e["g"] == "C")},
+        "counts": {"nodes": cur.execute("SELECT COUNT(*) FROM nodes").fetchone()[0],
+                   "edges": cur.execute("SELECT COUNT(*) FROM edges").fetchone()[0],
+                   "domains": len(domains),
+                   "exported": {"nodes": len(nodes), "edges": len(edges)}},   # 全库真实量 + 前端加载体
+        "layers": {"B": n_b, "C": n_c, "C_texture": n_c_tex},
         "license": "来源数据遵循其原始许可(Wikipedia 内容 CC BY-SA, 需署名+相同方式共享); 请保留证据溯源字段",
         "domains": domains,
     }

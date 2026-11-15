@@ -15,3 +15,5 @@ out/
 *.tsbuildinfo
 .playwright-mcp/
 public/data/tex_*.json
+public/data/galaxy*.bin
+public/data/galaxy_pick.json

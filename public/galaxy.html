@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>知识星系 · 232 万节点 · Terra Cognita</title>
+<style>
+  body { margin: 0; background: #070a13; overflow: hidden; font-family: system-ui, sans-serif; }
+  #cv { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; cursor: grab; }
+  #cv:active { cursor: grabbing; }
+  #hud { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    color: #8ca4c4; font-size: 13px; letter-spacing: 1px; background: rgba(10,15,26,.7);
+    padding: 6px 16px; border-radius: 14px; pointer-events: none; white-space: nowrap; }
+  #brand { position: fixed; top: 14px; left: 18px; color: #d9b36c; font-size: 13px; letter-spacing: 2px; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="brand">知识星系 · TERRA COGNITA · 2,321,923 粒子 = 人类全部知识节点</div>
+<div id="hud">载入中…</div>
+<script>
+/* 纯 WebGL 星系演示页: 单 draw call 画全部 232 万知识节点, 逐帧 JS 只做一次矩阵乘 */
+"use strict";
+const VS = "attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMVP;uniform float uSize;varying vec3 vCol;" +
+  "void main(){gl_Position=uMVP*vec4(aPos,1.0);float d=max(gl_Position.w,1.0);" +
+  "gl_PointSize=clamp(uSize*4200.0/d,1.0,7.0);vCol=aCol;}";
+const FS = "precision mediump float;varying vec3 vCol;" +
+  "void main(){vec2 c=gl_PointCoord-0.5;float a=1.0-smoothstep(0.28,0.5,length(c));" +
+  "gl_FragColor=vec4(vCol*0.85,a*0.85);}";
+function persp(f,a,n,fa){const t=1/Math.tan(f/2);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(fa+n)/(n-fa),-1,0,0,2*fa*n/(n-fa),0]);}
+function lookAt(ex,ey,ez){let zx=ex,zy=ey,zz=ez;const zl=Math.hypot(zx,zy,zz);zx/=zl;zy/=zl;zz/=zl;
+  /* up=(0,1,0): right=normalize(cross(up,z))=(zz,0,-zx) */
+  let xx=zz,xz=-zx;const xl=Math.hypot(xx,xz)||1;xx/=xl;xz/=xl;
+  const yx=zy*xz,yy=zz*xx-zx*xz,yz=-zy*xx;
+  return new Float32Array([xx,yx,zx,0,0,yy,zy,0,xz,yz,zz,0,
+    -(xx*ex+0*ey+xz*ez),-(yx*ex+yy*ey+yz*ez),-(zx*ex+zy*ey+zz*ez),1]);}
+function mul(a,b){const o=new Float32Array(16);
+  for(let r=0;r<4;r++)for(let c=0;c<4;c++)
+    o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];
+  return o;}
+const cv=document.getElementById("cv"),hud=document.getElementById("hud");
+const gl=cv.getContext("webgl",{antialias:false,alpha:false,powerPreference:"high-performance"});
+if(!gl){hud.textContent="此环境不支持 WebGL";throw new Error("no webgl");}
+const vs=gl.createShader(gl.VERTEX_SHADER);gl.shaderSource(vs,VS);gl.compileShader(vs);
+const fs=gl.createShader(gl.FRAGMENT_SHADER);gl.shaderSource(fs,FS);gl.compileShader(fs);
+const pr=gl.createProgram();gl.attachShader(pr,vs);gl.attachShader(pr,fs);gl.linkProgram(pr);gl.useProgram(pr);
+gl.disable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);
+let N=0,ready=false,fps=0,lastT=0;
+const cam={yaw:0.6,pitch:0.42,dist:15000};
+Promise.all([
+  fetch("data/galaxy.bin").then(r=>r.arrayBuffer()),
+]).then(function(res){
+  const bin=res[0]; N=bin.byteLength/12;
+  const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
+  gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW);
+  const aPos=gl.getAttribLocation(pr,"aPos"),aCol=gl.getAttribLocation(pr,"aCol");
+  gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,3,gl.SHORT,false,12,0);
+  gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,3,gl.UNSIGNED_BYTE,true,12,6);
+  ready=true; hud.textContent="232 万粒子就绪 · 拖动旋转 · 滚轮缩放";
+}).catch(function(e){hud.textContent="载入失败: "+e;});
+let drag=false,lx=0,ly=0;
+cv.addEventListener("pointerdown",function(e){drag=true;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId);});
+cv.addEventListener("pointermove",function(e){if(!drag)return;
+  cam.yaw+=(e.clientX-lx)*0.005;
+  cam.pitch=Math.max(0.03,Math.min(1.45,cam.pitch+(e.clientY-ly)*0.004));
+  lx=e.clientX;ly=e.clientY;});
+cv.addEventListener("pointerup",function(){drag=false;});
+cv.addEventListener("wheel",function(e){e.preventDefault();
+  cam.dist=Math.max(1200,Math.min(60000,cam.dist*(e.deltaY>0?1.12:0.89)));},{passive:false});
+function loop(){
+  /* 隐藏/嵌入面板 viewport 可能为 0 → 固定后备尺寸保证 GPU 管线可验证 */
+  const w=cv.clientWidth||1600,h=cv.clientHeight||900;
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h);}
+  gl.clearColor(0.028,0.04,0.075,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  if(ready){
+    const cp=Math.cos(cam.pitch);
+    const ex=cam.dist*cp*Math.sin(cam.yaw),ey=cam.dist*Math.sin(cam.pitch),ez=cam.dist*cp*Math.cos(cam.yaw);
+    const mvp=mul(persp(0.9,w/h,50,90000),lookAt(ex,ey,ez));
+    gl.uniformMatrix4fv(gl.getUniformLocation(pr,"uMVP"),false,mvp);
+    gl.uniform1f(gl.getUniformLocation(pr,"uSize"),1.35);
+    gl.drawArrays(gl.POINTS,0,N);
+    const now=performance.now();
+    if(lastT)fps=fps?fps*0.9+(1000/(now-lastT))*0.1:60;
+    lastT=now;
+    hud.textContent=N.toLocaleString()+" 节点 GPU 粒子 · FPS "+fps.toFixed(0)+" · 拖动旋转 · 滚轮缩放";
+  }
+  setTimeout(loop,16);
+}
+setTimeout(loop,16);
+</script>
+</body>
+</html>

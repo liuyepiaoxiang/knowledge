@@ -14,6 +14,7 @@ export default function Home() {
           <button className="tab" data-view="frontier">前沿</button>
           <button className="tab" data-view="timeline">时间轴</button>
           <button className="tab" data-view="tree">生命树</button>
+          <button className="tab" data-view="galaxy">星系</button>
           <button className="tab" data-view="about">图志</button>
           <button className="tab" data-view="api">开放 API</button>
           <button className="tab" data-view="curate">策展台</button>
@@ -112,6 +113,11 @@ export default function Home() {
           </div>
         </section>
 
+        {/* ============ 星系 (232万 GPU 粒子) ============ */}
+        <section id="view-galaxy" hidden>
+          <canvas id="gxCv"></canvas>
+          <div id="gxHud">星系视图载入中…</div>
+        </section>
         {/* ============ 生命之树 ============ */}
         <section id="view-tree" hidden>
           <div id="treeScroll"><canvas id="treeCv" /></div>

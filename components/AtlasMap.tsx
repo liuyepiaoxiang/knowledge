@@ -23,6 +23,7 @@ import { buildStories } from "./Stories";
 import { initSearch } from "./SearchBox";
 import { initTimeline } from "./TimelineView";
 import { initTree } from "./TreeView";
+import { initGalaxy } from "./GalaxyView";
 import { initFlow } from "./FlowView";
 import { initFrontier } from "./FrontierView";
 import { initApi } from "./ApiView";
@@ -113,6 +114,7 @@ export default function AtlasMap() {
       initSearch();       /* 搜索输入/下拉 + 全局 Escape 按键 */
       initTimeline();     /* 时间轴画布事件 + viewBuilders.timeline 注册 (T9) */
       initTree();         /* 生命之树 + viewBuilders.tree 注册 (v0.11) */
+      initGalaxy();       /* 星系 232 万粒子 + viewBuilders.galaxy 注册 (v0.12) */
       initFlow();         /* 河流图画布事件 + onResize 回调 + viewBuilders.flow 注册 (T10) */
       initFrontier();     /* 前沿榜单与领域门户 + viewBuilders.frontier/domain 注册 (T10) */
       initApi();          /* 开放 API 视图 + viewBuilders.api 注册 (T11) */

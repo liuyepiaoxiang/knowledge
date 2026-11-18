@@ -47,10 +47,12 @@ export function route(): void {
   const head = slash < 0 ? h : h.slice(0, slash);
   const arg = slash < 0 ? null : h.slice(slash + 1);
   if (head === "node" && arg && (byId[arg] || arg.startsWith("cnt_"))) {
-    /* cnt_ 纹理节点可能未载入 → select 内部自动拉桶展开 (v0.11 无限漫游) */
-    if (S.view !== "map") { S.view = "map"; document.body.dataset.view = "map"; for (const k in VIEW_SECTIONS) document.getElementById(VIEW_SECTIONS[k])!.hidden = k !== "map"; }
+    /* cnt_ 纹理节点可能未载入 → select 内部自动拉桶展开 (v0.11 无限漫游)。
+     * galaxy 等画布视图里点节点只开概念卡, 不强制切回星图 —— 否则用户被甩到
+     * 一个 rAF 尚未画首帧的星图 = "什么都没有" (v0.13 实录事故) */
+    if (S.view !== "map" && S.view !== "galaxy") { S.view = "map"; document.body.dataset.view = "map"; for (const k in VIEW_SECTIONS) document.getElementById(VIEW_SECTIONS[k])!.hidden = k !== "map"; }
     routeSelect.fn?.(arg);
-    S.needFly = arg;   /* 相机飞行推迟到画布尺寸就绪 */
+    S.needFly = arg;   /* 相机飞行推迟到画布尺寸就绪(切回星图时已聚焦该节点) */
   } else if (head === "domain" && arg && byId[arg]) {
     switchView("domain", { domain: arg });
   } else {

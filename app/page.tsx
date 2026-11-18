@@ -116,6 +116,11 @@ export default function Home() {
         {/* ============ 星系 (232万 GPU 粒子) ============ */}
         <section id="view-galaxy" hidden>
           <canvas id="gxCv"></canvas>
+          <div id="gxLabels"></div>
+          <div id="gxCtrl">
+            <button id="gxMode" title="切换粒子配色">配色: 年代 ▾</button>
+            <input id="gxYear" type="range" min={0} max={1000} defaultValue={1000} step={1} aria-label="星系年代尺" />
+          </div>
           <div id="gxHud">星系视图载入中…</div>
         </section>
         {/* ============ 生命之树 ============ */}

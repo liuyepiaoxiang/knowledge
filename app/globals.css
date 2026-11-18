@@ -450,3 +450,13 @@ body {
 #gxHud { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
   color: var(--dim); font-size: 11.5px; letter-spacing: 1px; pointer-events: none;
   background: rgba(10,15,26,.65); padding: 5px 14px; border-radius: 12px; white-space: nowrap; }
+
+#gxLabels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.gx-dom { position: absolute; left: 0; top: 0; display: none;
+  color: rgba(217,179,108,.85); font-family: var(--serif); font-size: 12.5px;
+  letter-spacing: 2px; text-shadow: 0 0 6px rgba(10,15,26,.9); white-space: nowrap; }
+.gx-dom small { display: block; color: rgba(140,164,196,.6); font-size: 10px; letter-spacing: 1px; text-align: center; }
+#gxCtrl { position: absolute; top: 12px; right: 16px; display: flex; gap: 10px; align-items: center; }
+#gxMode { background: rgba(10,15,26,.7); color: var(--brass); border: 1px solid rgba(217,179,108,.35);
+  border-radius: 10px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+#gxYear { width: 260px; accent-color: var(--brass); }

@@ -11,18 +11,34 @@
     color: #8ca4c4; font-size: 13px; letter-spacing: 1px; background: rgba(10,15,26,.7);
     padding: 6px 16px; border-radius: 14px; pointer-events: none; white-space: nowrap; }
   #brand { position: fixed; top: 14px; left: 18px; color: #d9b36c; font-size: 13px; letter-spacing: 2px; }
+  #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+  #labels .dom { position: absolute; left: 0; top: 0; display: none; color: rgba(217,179,108,.85);
+    font-size: 12.5px; letter-spacing: 2px; text-shadow: 0 0 6px rgba(10,15,26,.9); white-space: nowrap; }
+  #ctrl { position: fixed; top: 12px; right: 16px; display: flex; gap: 10px; align-items: center; }
+  #modeBtn { background: rgba(10,15,26,.7); color: #d9b36c; border: 1px solid rgba(217,179,108,.35);
+    border-radius: 10px; padding: 5px 12px; font-size: 12px; cursor: pointer; }
+  #yr { width: 240px; accent-color: #d9b36c; }
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="brand">知识星系 · TERRA COGNITA · 2,321,923 粒子 = 人类全部知识节点</div>
+<div id="labels"></div>
+<div id="ctrl">
+  <button id="modeBtn">配色: 年代 ▾</button>
+  <input id="yr" type="range" min="0" max="1000" value="1000" step="1" />
+</div>
 <div id="hud">载入中…</div>
 <script>
 /* 纯 WebGL 星系演示页: 单 draw call 画全部 232 万知识节点, 逐帧 JS 只做一次矩阵乘 */
 "use strict";
-const VS = "attribute vec3 aPos;attribute vec3 aCol;uniform mat4 uMVP;uniform float uSize;varying vec3 vCol;" +
-  "void main(){gl_Position=uMVP*vec4(aPos,1.0);float d=max(gl_Position.w,1.0);" +
-  "gl_PointSize=clamp(uSize*4200.0/d,1.0,7.0);vCol=aCol;}";
+const VS = "attribute vec3 aPos;attribute float aBorn;attribute vec3 aCol;uniform mat4 uMVP;uniform float uSize;" +
+  "uniform float uYearMax;uniform float uMode;varying vec3 vCol;varying float vFade;" +
+  "void main(){vec4 p=vec4(aPos,1.0);float hide=(aBorn<65534.5&&aBorn>uYearMax)?1.0:0.0;p.w+=hide*9.0;" +
+  "gl_Position=uMVP*p;float d=max(gl_Position.w,1.0);gl_PointSize=clamp(uSize*4200.0/d,1.0,7.0)*(1.0-hide);" +
+  "if(uMode>0.5){float t=clamp(aBorn/10026.0,0.0,1.0);" +
+  "vCol=aBorn>65534.5?vec3(0.16,0.20,0.30):(t<0.62?mix(vec3(0.10,0.16,0.42),vec3(0.72,0.58,0.30),t/0.62):mix(vec3(0.72,0.58,0.30),vec3(0.55,0.95,1.0),(t-0.62)/0.38));" +
+  "}else{vCol=aCol;}vFade=1.0-hide;}";
 const FS = "precision mediump float;varying vec3 vCol;" +
   "void main(){vec2 c=gl_PointCoord-0.5;float a=1.0-smoothstep(0.28,0.5,length(c));" +
   "gl_FragColor=vec4(vCol*0.85,a*0.85);}";
@@ -52,9 +68,17 @@ Promise.all([
   const bin=res[0]; N=bin.byteLength/12;
   const vbo=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,vbo);
   gl.bufferData(gl.ARRAY_BUFFER,bin,gl.STATIC_DRAW);
-  const aPos=gl.getAttribLocation(pr,"aPos"),aCol=gl.getAttribLocation(pr,"aCol");
+  const aPos=gl.getAttribLocation(pr,"aPos"),aBorn=gl.getAttribLocation(pr,"aBorn"),aCol=gl.getAttribLocation(pr,"aCol");
   gl.enableVertexAttribArray(aPos);gl.vertexAttribPointer(aPos,3,gl.SHORT,false,12,0);
-  gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,3,gl.UNSIGNED_BYTE,true,12,6);
+  gl.enableVertexAttribArray(aBorn);gl.vertexAttribPointer(aBorn,1,gl.UNSIGNED_SHORT,false,12,6);
+  gl.enableVertexAttribArray(aCol);gl.vertexAttribPointer(aCol,3,gl.UNSIGNED_BYTE,true,12,8);
+  fetch("data/galaxy_meta.json").then(function(r){return r.json();}).then(function(anchors){
+    var wrap=document.getElementById("labels");
+    anchors.forEach(function(a){
+      var el=document.createElement("div");el.className="dom";el.textContent=a.zh;
+      el.dataset.xyz=a.x+","+a.y+","+a.z;wrap.appendChild(el);
+    });window.__ANCHORS__=anchors;
+  }).catch(function(){});
   ready=true; hud.textContent="232 万粒子就绪 · 拖动旋转 · 滚轮缩放";
 }).catch(function(e){hud.textContent="载入失败: "+e;});
 let drag=false,lx=0,ly=0;
@@ -77,14 +101,38 @@ function loop(){
     const mvp=mul(persp(0.9,w/h,50,90000),lookAt(ex,ey,ez));
     gl.uniformMatrix4fv(gl.getUniformLocation(pr,"uMVP"),false,mvp);
     gl.uniform1f(gl.getUniformLocation(pr,"uSize"),1.35);
+    gl.uniform1f(gl.getUniformLocation(pr,"uYearMax"),window.__YEAROFF__||10026);
+    gl.uniform1f(gl.getUniformLocation(pr,"uMode"),window.__MODE__||1);
     gl.drawArrays(gl.POINTS,0,N);
+    var els=document.querySelectorAll("#labels .dom");
+    for(var li=0;li<els.length;li++){
+      var c=els[li].dataset.xyz.split(",");
+      var X=+c[0],Y=+c[1],Z=+c[2];
+      var cx=mvp[0]*X+mvp[4]*Y+mvp[8]*Z+mvp[12],cy=mvp[1]*X+mvp[5]*Y+mvp[9]*Z+mvp[13],cw=mvp[3]*X+mvp[7]*Y+mvp[11]*Z+mvp[15];
+      if(cw<=0){els[li].style.display="none";continue;}
+      var sx=Math.max(50,Math.min(w-50,(cx/cw*0.5+0.5)*w)),sy=Math.max(24,Math.min(h-24,(0.5-cy/cw*0.5)*h));
+      els[li].style.display="block";
+      els[li].style.transform="translate(-50%,-50%) translate("+sx.toFixed(0)+"px,"+sy.toFixed(0)+"px)";
+    }
     const now=performance.now();
     if(lastT)fps=fps?fps*0.9+(1000/(now-lastT))*0.1:60;
     lastT=now;
-    hud.textContent=N.toLocaleString()+" 节点 GPU 粒子 · FPS "+fps.toFixed(0)+" · 拖动旋转 · 滚轮缩放";
+    var yr2=Math.round((window.__YEAROFF__||10026)-8000);
+    hud.textContent=N.toLocaleString()+" 节点 · "+((window.__MODE__||1)===1?"年代渐变":"域色")+" · "+
+      (yr2>=2026?"全部年代":(yr2<0?"前"+(-yr2):yr2)+" 年")+" · FPS "+fps.toFixed(0)+" · 拖动旋转 · 滚轮缩放 · 完整版在 站内 #/galaxy(可点击展开邻域)";
   }
-  setTimeout(loop,16);
+  document.getElementById("modeBtn").onclick=function(){
+  window.__MODE__=(window.__MODE__||1)===0?1:0;
+  this.textContent=window.__MODE__===1?"配色: 年代 ▾":"配色: 学科域 ▾";};
+document.getElementById("yr").addEventListener("input",function(){
+  window.__YEAROFF__=Math.round((+this.value/1000)*10026);});
+setTimeout(loop,16);
 }
+document.getElementById("modeBtn").onclick=function(){
+  window.__MODE__=(window.__MODE__||1)===0?1:0;
+  this.textContent=window.__MODE__===1?"配色: 年代 ▾":"配色: 学科域 ▾";};
+document.getElementById("yr").addEventListener("input",function(){
+  window.__YEAROFF__=Math.round((+this.value/1000)*10026);});
 setTimeout(loop,16);
 </script>
 </body>

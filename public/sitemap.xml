@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 域名占位: 上线时把 terra-cognita.example 替换为正式域名 -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://terra-cognita.example/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://terra-cognita.example/galaxy.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+</urlset>

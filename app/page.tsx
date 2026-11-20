@@ -24,6 +24,25 @@ export default function Home() {
           <div id="searchDrop" hidden></div>
         </div>
         <div id="stats" title="底图版次"></div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@graph": [
+                { "@type": "WebSite", name: "知识大地 Terra Cognita",
+                  alternateName: "Terra Cognita",
+                  description: "人类知识与技术底图：看清知识如何长成技术，技术如何反哺知识。",
+                  inLanguage: "zh-CN" },
+                { "@type": "Dataset", name: "Terra Cognita 知识底图数据",
+                  license: "https://creativecommons.org/licenses/by-sa/4.0/",
+                  creator: { "@type": "Organization", name: "知识大地 Terra Cognita" },
+                  description: "2.3M 知识节点 / 11.4M 关系边，来源 ConceptNet / Wikipedia / OpenAlex，全部带证据分级与溯源字段。",
+                  isAccessibleForFree: true },
+              ],
+            }),
+          }}
+        />
       </header>
 
       <main>
@@ -213,6 +232,7 @@ export default function Home() {
               </pre>
               <p>graph.json 的节点与边即 <code>data/seed.js</code> 的解码结果：节点含类型/中英名/出生年/状态/证据/置信度，边含类型/权重/起始年份。生成脚本 <code>scripts/build-api.mjs</code> 在每次数据更新后重跑，保证 API 与网站所见永远同源。</p>
               <p>许可：数据遵循其来源的许可（Wikipedia 内容 CC BY-SA，需署名并以相同方式共享）；使用时请保留节点中的证据溯源字段。</p>
+              <p>隐私：本站不设账号、不写 Cookie、不做任何追踪或画像——浏览即使用，不收集任何个人信息。全站为纯静态文件，无服务端数据采集。</p>
               <p id="apiFetchNote" style={{ color: "var(--brass)" }}></p>
             </div>
           </div>

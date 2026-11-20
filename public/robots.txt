@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /data/tex_
+Disallow: /data/galaxy_
+
+Sitemap: https://terra-cognita.example/sitemap.xml

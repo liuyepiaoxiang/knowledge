@@ -25,6 +25,8 @@ npm run dev
 - **Next.js 15（App Router）+ TypeScript strict**，`next build` 静态导出到 `out/`（零服务端运行时，纯静态托管）
 - **部署**：Vercel 导入本仓库即自动识别——Framework: Next.js、Root: 仓库根目录，零配置；推送即部署
 - **数据文件**：由 `python scripts/export.py` 从 atlas.db 导出到 `public/data/`（core.json / ext.json / manifest.js / meta.json），随仓库提交，部署时一并上线
+- **纹理/星系资产（已随仓库提交，共约 305MB / 267 个文件）**：`tex_*.json`（256 桶邻域包）、`galaxy.bin`、`galaxy_pick.*`——Vercel 部署即生效，纹理搜索与星系视图开箱可用。若改库后需再生：`python scripts/build_texture.py && python scripts/build_galaxy.py`（各约 30 秒）
+- **atlas.db 不入库**（.gitignore 已排除，2GB 数据库由本地管线再生：`make_all.py`）
 - 模拟在 Web Worker（`public/sim-worker.js`）中运行，主线程回退兜底
 
 ## 工程结构

@@ -4,6 +4,7 @@
 data/corpus/dump/
 # api/ 为管线中间产物(build-api.mjs 输出), 本地保留
 api/
+atlas.db
 atlas.db-wal
 atlas.db-shm
 __pycache__/
